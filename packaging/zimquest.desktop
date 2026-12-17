@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=zimQuest
+Comment=Browse offline content stored in ZIM archives
+Exec=zimQuest
+Icon=zimquest
+Terminal=false
+Categories=Education;Network;WebBrowser;
+StartupNotify=true

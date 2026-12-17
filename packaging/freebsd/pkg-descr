@@ -1,0 +1,6 @@
+zimQuest is a GTK 3 desktop frontend for browsing local ZIM archives.
+It starts and supervises the external kiwix-serve process, then displays
+the local reader interface in an embedded WebKitGTK view.
+
+The application does not parse ZIM files itself and does not link directly
+to libkiwix or libzim.

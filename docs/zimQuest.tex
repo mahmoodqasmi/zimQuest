@@ -1,0 +1,1646 @@
+\documentclass[12pt,letterpaper]{report}
+
+% =================================================
+% Packages
+% =================================================
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{enumitem}
+\usepackage[svgnames]{xcolor}
+
+\usetikzlibrary{
+	arrows.meta,
+	positioning,
+	shapes.geometric
+}
+
+% =================================================
+% Page Layout
+% =================================================
+\geometry{
+	left=1.5cm,
+	right=1.5cm,
+	top=2.5cm,
+	bottom=2.5cm
+}
+
+\onehalfspacing
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+
+% =================================================
+% Code Formatting
+% =================================================
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\func}[1]{\texttt{\detokenize{#1}}}
+
+\lstdefinestyle{cstyle}{
+	backgroundcolor=\color{white},
+	basicstyle=\ttfamily\small,
+	keywordstyle=\color{black}\bfseries,
+	commentstyle=\color{black}\itshape,
+	stringstyle=\color{black},
+	numberstyle=\tiny\color{black},
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	keepspaces=true,
+	numbers=left,
+	numbersep=8pt,
+	showspaces=false,
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=4,
+	frame=single,
+	rulecolor=\color{black}
+}
+
+\lstset{style=cstyle}
+
+% =================================================
+% Hyperlinks
+% =================================================
+\hypersetup{
+	colorlinks=true,
+	linkcolor=black,
+	urlcolor=black,
+	citecolor=black,
+	pdftitle={zimQuest Technical Documentation},
+	pdfauthor={zimQuest Project}
+}
+
+% =================================================
+% Header and Footer
+% =================================================
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{zimQuest}
+\fancyhead[R]{Technical Documentation}
+\fancyfoot[C]{\thepage}
+
+% =================================================
+% Figure Styles
+% =================================================
+\tikzset{
+	process/.style={
+		rectangle,
+		rounded corners,
+		draw=black,
+		fill=white,
+		thick,
+		minimum width=4cm,
+		minimum height=0.9cm,
+		align=center,
+		font=\small
+	},
+	decision/.style={
+		diamond,
+		draw=black,
+		fill=white,
+		thick,
+		aspect=2.2,
+		minimum width=3cm,
+		align=center,
+		font=\small
+	},
+	state/.style={
+		rectangle,
+		rounded corners,
+		draw=black,
+		fill=white,
+		thick,
+		minimum width=3.5cm,
+		minimum height=1.1cm,
+		align=center,
+		font=\small
+	},
+	arrow/.style={
+		-{Stealth[length=2.5mm]},
+		thick,
+		draw=black
+	}
+}
+
+% =================================================
+% Document Metadata
+% =================================================
+\title{
+	\textit{{\fontsize{74}{84}\textbf{\textcolor{gray}{zim}\textcolor{DarkOrange}{Quest}}\\[0.5cm]}}
+	\Large Technical Documentation\\[0.3cm]
+	\normalsize Architecture, Design, and Implementation
+	
+	
+}
+
+\author{by\\ \textbf{Mahmood Shakir Qasmi}\\ \copyright~2026}
+
+\date{\today}
+
+
+% =================================================
+% Document
+% =================================================
+\begin{document}
+	
+	\maketitle
+	
+	\pagenumbering{roman}
+	
+	
+	\tableofcontents
+	\listoffigures
+	\clearpage
+	
+	\pagenumbering{arabic}
+	
+	% =================================================
+	\chapter{Introduction}
+	% =================================================
+	
+	\section{Project Overview}
+	
+	\textit{\textbf{\textcolor{gray}{zim}\textcolor{DarkOrange}{Quest}}} is a graphical desktop application designed primarily for \textbf{FreeBSD},
+	with an architecture that supports portability to other operating
+	systems, including Linux, OpenBSD, and NetBSD. 	This application is meant to access content 	stored in ZIM archive files commonly used to distribute offline copies of \textbf{wiki-based} websites, documentation, educational resources, and other web-based material, with particular focus on \textbf{Wikipedia} without requiring a continuous internet connection. The application provides a convenient way to open one or more
+	local archives and browse their contents through an embedded
+	web browser. The main responsibilities of zimQuest include:
+	
+	\begin{itemize}
+		\item Providing a graphical interface for selecting ZIM archives.
+		\item Starting and managing a local Kiwix server process.
+		\item Selecting an available local TCP port.
+		\item Verifying server readiness.
+		\item Displaying offline content through an embedded browser.
+		\item Providing browser navigation controls.
+		\item Monitoring server process termination.
+		\item Handling startup failures and retry attempts.
+		\item Releasing application resources during shutdown.
+	\end{itemize}
+	
+	\section{Project Objectives}
+	
+	The principal objectives are:
+	
+	\begin{enumerate}
+		\item Simplify access to locally stored ZIM archives.
+		\item Eliminate the need for users to launch a server manually.
+		\item Integrate server management into a graphical application.
+		\item Provide clear feedback about server status.
+		\item Manage asynchronous operations without blocking the
+		graphical interface unnecessarily.
+		\item Provide a straightforward offline browsing experience.
+		\item Maintain an architecture that can support multiple
+		Unix-like operating systems.
+	\end{enumerate}
+	
+	\section{General Operating Principle}
+	
+	zimQuest acts as a graphical controller for an external Kiwix server. The application does not directly decode ZIM archive contents.
+	Instead, it delegates archive serving to \code{kiwix-serve} and
+	uses WebKit2 to display the resulting web pages.
+	
+	The general execution sequence is:
+	
+	\begin{enumerate}
+		\item The user selects one or more ZIM archive files.
+		\item zimQuest locates the Kiwix server executable.
+		\item The application selects a local TCP port.
+		\item The server process is launched.
+		\item The application periodically checks server readiness.
+		\item WebKit2 loads the local server address.
+		\item The user browses the selected offline content.
+		\item The application terminates the server during shutdown.
+	\end{enumerate}
+	
+	% =================================================
+	\chapter{Technologies and System Architecture}
+	% =================================================
+	
+	\section{Programming Language}
+	
+	The application is implemented in the C programming language. C provides direct access to GTK, GLib, GIO, and WebKit2.
+	It is suitable for native desktop applications requiring
+	graphical interfaces and operating-system process integration.
+	
+	\section{GTK}
+	
+	GTK provides the graphical user interface.
+	
+	Its responsibilities include:
+	
+	\begin{itemize}
+		\item Creating the main application window.
+		\item Constructing buttons and interface elements.
+		\item Hosting the embedded browser.
+		\item Displaying application status information.
+		\item Handling user interaction through callbacks.
+		\item Managing the main event loop.
+	\end{itemize}
+	
+	GTK uses an event-driven programming model in which user
+	actions and asynchronous events are handled through callbacks.
+	
+	\section{WebKit2}
+	
+	WebKit2 provides the embedded browser component.
+	
+	It renders the HTML content served by \code{kiwix-serve}
+	and provides the navigation functionality required by the
+	application.
+	
+	Its principal responsibilities include:
+	
+	\begin{itemize}
+		\item Loading web addresses.
+		\item Navigating backward and forward.
+		\item Reloading the current page.
+		\item Reporting page-loading events.
+		\item Maintaining browser navigation history.
+	\end{itemize}
+	
+	The browser accesses the local HTTP server rather than
+	reading ZIM archives directly.
+	
+	\section{GLib and GIO}
+	
+	GLib and GIO provide the utilities required for application
+	coordination and asynchronous operations.
+	
+	They are used for:
+	
+	\begin{itemize}
+		\item Managing application data structures.
+		\item Scheduling periodic callbacks and timeouts.
+		\item Launching external processes.
+		\item Monitoring subprocess termination.
+		\item Managing asynchronous operations.
+		\item Handling network sockets and streams.
+		\item Managing allocated resources.
+	\end{itemize}
+	
+	The GLib main event loop coordinates these operations
+	alongside GTK interface events.
+	
+	\section{Kiwix Server}
+	
+	The external executable \code{kiwix-serve} is responsible
+	for serving the contents of selected ZIM archives over HTTP. zimQuest launches this executable as a subprocess and
+	provides the archive paths and selected port. The server exposes the archive contents through a local
+	HTTP address, which is subsequently loaded by WebKit2.
+	
+	\section{The ZIM File Format}
+	
+	A ZIM file is an open, compressed archive format designed to store websites and wiki content—most notably Wikipedia and other Wikimedia projects—for complete offline access.
+	
+	\begin{itemize}
+		\item \textbf{Offline Access:} A ZIM file packages the text, images, links, and search indices of a large online repository into a single, self-contained archive.
+		\item \textbf{Space Efficiency:} It uses compression methods such as Zstandard or LZMA2 to substantially reduce the storage required for large collections of web content.
+		\item \textbf{Built-in Search:} ZIM archives can include full-text search indices, allowing users to find and browse articles quickly without an internet connection.
+	\end{itemize}
+	
+	ZIM files are commonly used to store full or partial copies of Wikipedia for use in schools, remote communities, while travelling, or as an emergency reference resource, often through offline readers such as Kiwix. They can also archive educational and reference materials, including Project Gutenberg ebooks and technical documentation. In addition, ZIM files provide fast, searchable access to large text and media collections on low-power devices, tablets, or single-board computers without relying on network infrastructure.
+	
+	\section{Dependency Summary}
+	
+	Table~\ref{tab:dependencies} summarizes the principal
+	technologies used by the application.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Main technologies and their responsibilities}
+		\label{tab:dependencies}
+		\begin{tabular}{p{3cm} p{9cm}}
+			\toprule
+			\textbf{Technology} & \textbf{Purpose} \\
+			\midrule
+			C & Main implementation language. \\
+			GTK & Graphical user interface and event handling. \\
+			WebKit2 & Embedded web browser and content rendering. \\
+			GLib & Event loop, timers, and utility functions. \\
+			GIO & Subprocess and asynchronous I/O management. \\
+			Kiwix & External service for serving ZIM archives. \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Architectural Overview}
+	
+	zimQuest follows a modular architecture in which the
+	graphical interface, server process manager, and browser
+	have separate responsibilities. The GTK interface receives user input and displays status information. The process manager controls the external
+	server, while WebKit2 displays the content provided by
+	that server. 	Figure~\ref{fig:architecture} illustrates the main
+	components and their relationships.
+	
+	\begin{figure}[H]
+		\centering
+		\resizebox{0.95\textwidth}{!}{
+			\begin{tikzpicture}[
+				node distance=1.4cm and 1.5cm,
+				component/.style={
+					rectangle,
+					rounded corners,
+					draw=black,
+					fill=white,
+					thick,
+					minimum width=4cm,
+					minimum height=1cm,
+					align=center
+				}
+				]
+				
+				\node[component] (user) {User};
+				
+				\node[component, below=of user]
+				(gtk) {GTK Graphical Interface};
+				
+				\node[component, below left=1.4cm and 1cm of gtk]
+				(manager) {Server Process Manager};
+				
+				\node[component, below right=1.4cm and 1cm of gtk]
+				(browser) {WebKit2 Browser};
+				
+				\node[component, below=1.5cm of manager]
+				(server) {\code{kiwix-serve} Process};
+				
+				\node[component, below=1.5cm of browser]
+				(content) {Local HTTP Content};
+				
+				\node[component, below=1.2cm of server]
+				(archives) {ZIM Archive Files};
+				
+				\draw[arrow] (user) -- (gtk);
+				\draw[arrow] (gtk) -- (user);
+				
+				\draw[arrow] (gtk.west) to[out=180, in=90] (manager.north);
+				\draw[arrow] (gtk.east) to[out=0, in=90] (browser.north);
+				\draw[arrow] (browser.west) to[out=180, in=270] (gtk.south);
+
+				\draw[arrow] (manager) -- (server);
+				\draw[arrow] (server) -- (archives);
+				\draw[arrow] (archives) -- (server);
+				\draw[arrow] (server) -- (content);
+				\draw[arrow] (content) -- (browser);
+				
+			\end{tikzpicture}
+		}
+		\caption{High-level zimQuest system architecture.}
+		\label{fig:architecture}
+	\end{figure}
+	
+	\section{Component Responsibilities}
+	
+	\subsection{Graphical Interface}
+	
+	The graphical interface provides controls for selecting
+	archives, navigating browser history, reloading content,
+	and displaying application status.
+	
+	\subsection{Server Process Manager}
+	
+	The process manager coordinates the lifecycle of
+	\code{kiwix-serve}. Its responsibilities include port selection, process
+	launching, readiness verification, subprocess monitoring,
+	startup retries, and termination.
+	
+	\subsection{Embedded Browser}
+	
+	The browser displays the HTTP content provided by the
+	local server. It receives its initial address after the
+	server has passed the readiness check.
+	
+	\subsection{External Server}
+	
+	The Kiwix server reads the selected ZIM archives and
+	exposes their contents through HTTP. Delegating this functionality to an external process
+	eliminates the need for zimQuest to implement the ZIM
+	format or an HTTP server.
+	
+	% =================================================
+	\chapter{User Journey and Application Workflow}
+	% =================================================
+	
+	\section{Overview}
+	
+	The application is designed to provide a straightforward
+	interface for opening and browsing offline content. From the user's perspective, the workflow consists of
+	the following phases:
+	
+	
+	\begin{enumerate}
+		\item Launch zimQuest.
+		\item Select one or more ZIM archives.
+		\item Initialize the local Kiwix server.
+		\item Wait for server readiness verification.
+		\item Browse the selected offline content.
+		\item Navigate between pages using the browser controls.
+		\item Close the application.
+	\end{enumerate}
+	
+	Although the user-facing workflow is simple, several
+	background operations are required to manage server
+	initialization, process monitoring, connection verification,
+	error recovery, and resource cleanup.
+	
+	\section{Application Launch}
+	
+	When zimQuest starts, GTK initializes the main application
+	window and establishes the graphical layout. The window has a default size of \(1180 \times 800\) pixels
+	and displays the application name in its header bar. The interface contains the following elements:
+	
+	\begin{itemize}
+		\item \textbf{Open ZIM:} Opens the file chooser.
+		\item \textbf{Back:} Navigates to the previous page.
+		\item \textbf{Forward:} Navigates to the next page.
+		\item \textbf{Home:} Returns to the local server homepage.
+		\item \textbf{Reload:} Reloads the current page.
+		\item \textbf{WebKit view:} Displays offline content.
+		\item \textbf{Status label:} Displays application and loading status.
+	\end{itemize}
+	
+	
+	\begin{figure}[htbp]
+		\centering
+		\begin{tikzpicture}[
+			font=\small,
+			window/.style={draw=black, thick, fill=white,
+				rounded corners=2pt},
+			control/.style={draw=black, thick, fill=white,
+				rounded corners=2pt, minimum height=0.65cm},
+			label/.style={font=\small},
+			heading/.style={font=\bfseries\small}
+			]
+			% Window
+			\draw[window] (0,0) rectangle (10,5.4);
+			
+			% Title bar
+			\draw[thick] (0,4.85) -- (10,4.85);
+			\node[heading] at (5,5.12) {zimQuest};
+			
+			% Window controls
+			\foreach \x in {9.25,9.55,9.85}
+			\draw[black] (\x,5.12) circle (0.07);
+			
+			% Main content
+			\node[heading] at (5,4.25) {Select a ZIM archive};
+			\node[label, text width=7.8cm, align=center]
+			at (5,3.65)
+			{Choose an offline archive to open in zimQuest.};
+			
+			% File selection field
+			\draw[thick] (1.0,2.65) rectangle (7.5,3.2);
+			\node[label, anchor=west] at (1.2,2.92)
+			{No archive selected};
+			
+			% Browse button
+			\draw[control] (7.8,2.65) rectangle (9.0,3.2);
+			\node at (8.4,2.92) {Browse};
+			
+			% Open button
+			\draw[control] (4.0,1.35) rectangle (6.0,2.0);
+			\node at (5,1.67) {Open};
+			
+			% Helper text
+			\node[label, text width=8cm, align=center]
+			at (5,0.65)
+			{Select an archive before starting the local server.};
+		\end{tikzpicture}
+		\caption{Conceptual archive-selection window.}
+		\label{fig:wireframe-archive-selection}
+	\end{figure}
+	
+	
+	Initially, the application enters the
+	\code{SERVER_STOPPED} state and displays:
+	
+	\begin{quote}
+		\textit{Open one or more .zim files to begin.}
+	\end{quote}
+	
+	No local server is running at this stage.
+	
+	\section{Archive Selection}
+	
+	The user initiates archive selection through the
+	\textit{Open ZIM...} button. The GTK file chooser is configured with the following
+	properties:
+	
+	\begin{itemize}
+		\item Selection mode: Open.
+		\item Multiple selection: Enabled.
+		\item Local files only: Enabled.
+		\item File filter: ZIM archives (\code{*.zim}).
+	\end{itemize}
+	
+	Following user selection, the application
+	searches for \code{kiwix-serve} using
+	\code{g_find_program_in_path()}. If the executable is found, the selected archive paths
+	and executable path are retained for server initialization. Otherwise, the application displays an error indicating
+	that Kiwix Tools must be installed. The archive selection process is implemented in
+	\code{open_archives()}.
+	
+
+	\begin{figure}[htbp]
+		\centering
+		\begin{tikzpicture}[
+			font=\small,
+			window/.style={draw=black, thick, fill=white,
+				rounded corners=2pt},
+			control/.style={draw=black, thick, fill=white,
+				rounded corners=2pt, minimum height=0.55cm,
+				minimum width=0.8cm},
+			label/.style={font=\small}
+			]
+			% Main window
+			\draw[window] (0,0) rectangle (15,6.5);
+			
+			% Title bar
+			\draw[thick] (0,5.95) -- (15,5.95);
+			\node[font=\bfseries\small] at (7.5,6.25)
+			{zimQuest};
+			
+			% Navigation toolbar
+			\draw[thick] (0,5.15) -- (15,5.15);
+			
+			\node[control] at (1,5.55) {Back};
+			\node[control] at (2.55,5.55) {Forward};
+			\node[control] at (4.15,5.55) {Home};
+			\node[control] at (5.65,5.55) {Reload};
+			
+			% Address / local URL display
+			\draw[thick] (6.5,5.3) rectangle (14.65,5.8);
+			\node[label, anchor=west] at (6.5,5.55)
+			{\texttt{http://127.0.0.1:PORT/}};
+			
+			% Web content area
+			\draw[thick] (0.35,0.85) rectangle (14.65,4.95);
+			\node[font=\bfseries] at (7.5,4.45)
+			{Offline content};
+			
+			\draw[thick] (1.0,3.7) rectangle (14.0,4.1);
+			\node[label] at (7.5,3.9)
+			{Page title};
+			
+			\draw[thick] (1.0,3.0) rectangle (10.0,3.35);
+			\draw[thick] (1.0,2.4) rectangle (13.0,2.75);
+			\draw[thick] (1.0,1.8) rectangle (11.5,2.15);
+			\draw[thick] (1.0,1.2) rectangle (9.0,1.55);
+			
+			% Status bar
+			\draw[thick] (0,0.55) -- (15,0.55);
+			\node[label, anchor=west] at (0.35,0.27)
+			{Status: Ready};
+		\end{tikzpicture}
+		\caption{Conceptual main browsing window.}
+		\label{fig:wireframe-main-window}
+	\end{figure}
+
+	
+	\section{Server Initialization}
+	
+	Once the executable and archive paths are available,
+	the application requests server initialization through
+	\code{request_server_start()}. If another server process is active, it is terminated
+	before the replacement process is launched. The application then selects an available TCP port and
+	starts \code{kiwix-serve} using the following configuration:
+	
+	
+	
+	\begin{itemize}
+		\item Address: \code{127.0.0.1}.
+		\item Port: Dynamically selected.
+		\item Worker threads: 4.
+		\item Archives: All selected ZIM archive paths.
+	\end{itemize}
+	
+	The server is bound to the local loopback interface,
+	making it accessible through the local machine.
+	
+	The application enters the \code{SERVER_STARTING} state
+	and displays:
+	
+	\begin{quote}
+		\textit{Starting local ZIM server...}
+	\end{quote}
+	
+	\section{Server Readiness Verification}
+	
+	After launching the process, zimQuest must determine
+	whether the server is ready to serve content. The function \code{poll_server()} performs periodic
+	readiness checks.
+	
+	The process operates as follows:
+	
+	\begin{enumerate}
+		\item A readiness check is scheduled every
+		200 milliseconds.
+		\item The application attempts to connect to
+		\code{127.0.0.1} using the selected port.
+		\item An HTTP GET request is sent to the server homepage.
+		\item The response status is examined.
+		\item HTTP status 200 indicates successful readiness.
+	\end{enumerate}
+	
+	The maximum startup verification period is 20 seconds,
+	equivalent to approximately 100 polling intervals. If the server responds successfully, the application
+	transitions to \code{SERVER_READY}. Otherwise, the process is terminated and another startup
+	attempt may be scheduled.
+	
+	\section{Content Loading and Navigation}
+	
+	Once the server is ready, the application constructs
+	the local URL:
+	
+	\begin{lstlisting}[language=C,caption={Construction of the local server URL}]
+		char *url = g_strdup_printf(
+		"http://127.0.0.1:%u/",
+		app.port
+		);
+		
+		webkit_web_view_load_uri(app.web, url);
+	\end{lstlisting}
+	
+	The URL is passed to WebKit2 through
+	\code{webkit_web_view_load_uri()}. The browser then loads the homepage provided by the
+	local Kiwix server. The application clears the pending archive launch
+	information and updates its status to indicate that
+	offline content is available.
+	
+	The navigation controls provide the following functionality:
+	
+	\begin{itemize}
+		\item \textbf{Back:} Uses
+		\code{webkit_web_view_can_go_back()}\\ before
+		calling \code{webkit_web_view_go_back()}.
+		
+		\item \textbf{Forward:} Uses
+		\code{webkit_web_view_can_go_forward()}\\ before
+		calling \code{webkit_web_view_go_forward()}.
+		
+		\item \textbf{Home:} Returns to the local server
+		homepage when the server is ready.
+		
+		\item \textbf{Reload:} Refreshes the current page
+		through \code{webkit_web_view_reload()}.
+	\end{itemize}
+	
+	The \code{load_changed()} callback monitors browser
+	loading events and updates the status label.
+	
+	Typical messages include:
+	
+	\begin{quote}
+		\textit{Loading...}
+	\end{quote}
+	
+	and
+	
+	\begin{quote}
+		\textit{Ready}
+	\end{quote}
+	
+	\section{User Interface Summary}
+	
+	Table~\ref{tab:ui-elements} summarizes the primary
+	interface components.
+	
+	\begin{longtable}{p{3cm} p{3.5cm} p{7cm}}
+		\caption{User interface components and functionality}
+		\label{tab:ui-elements}\\
+		\toprule
+		\textbf{Interface Element} &
+		\textbf{User Action} &
+		\textbf{Application Response} \\
+		\midrule
+		\endfirsthead
+		
+		\toprule
+		\textbf{Interface Element} &
+		\textbf{User Action} &
+		\textbf{Application Response} \\
+		\midrule
+		\endhead
+		
+		Open ZIM &
+		Click the button &
+		Opens the file chooser for selecting local archives. \\
+		
+		Back &
+		Click the button &
+		Navigates to the previous page when available. \\
+		
+		Forward &
+		Click the button &
+		Navigates to the next page when available. \\
+		
+		Home &
+		Click the button &
+		Loads the local server homepage. \\
+		
+		Reload &
+		Click the button &
+		Reloads the current page. \\
+		
+		WebKit View &
+		Interact with content &
+		Displays pages served by the local server. \\
+		
+		Status Label &
+		Observe status &
+		Displays startup, loading, readiness, and error messages. \\
+		
+		Window Close &
+		Close the window &
+		Initiates server termination and resource cleanup. \\
+		
+		\bottomrule
+	\end{longtable}
+	
+	% =================================================
+	\chapter{Application State Management}
+	% =================================================
+	
+	\section{State Enumeration}
+	
+	The application uses an explicit state machine to
+	represent the lifecycle of the local server. Four states are defined:
+	
+	\begin{description}[style=nextline]
+		
+		\item[\code{SERVER_STOPPED}]
+		No active server is being managed. The application
+		is waiting for an archive selection or has completed
+		a shutdown operation.
+		
+		\item[\code{SERVER_STARTING}]
+		The application is attempting to initialize the
+		server and verify its readiness.
+		
+		\item[\code{SERVER_READY}]
+		The local server is responding successfully and
+		the browser can access its content.
+		
+		\item[\code{SERVER_STOPPING}]
+		The application is terminating the current server
+		process before completing a replacement or shutdown.
+		
+	\end{description}
+	
+	\section{State Transitions}
+	
+	The state machine coordinates server initialization,
+	readiness verification, replacement, and termination.
+	
+
+	Figure \ref{fig:states} illustrates the principal server state transitions.
+	
+	\begin{figure}[H]
+		\centering
+		
+		\begin{tikzpicture}[
+			state/.style={
+				rectangle,
+				rounded corners=1pt,
+				draw,
+				minimum width=3.2cm,
+				minimum height=1cm,
+				align=center,
+				font=\normalsize
+			},
+			transition/.style={
+				-{Stealth[length=4mm]},
+				thick
+			},
+			label/.style={
+				font=\small,
+				fill=white,
+				inner sep=2pt
+			}
+			]
+			
+			% States
+			\node[state] (stopped) at (0,0) {SERVER\_STOPPED};
+			\node[state] (starting) at (7.5,1) {SERVER\_STARTING};
+			\node[state] (ready) at (14,0) {SERVER\_READY};
+			\node[state] (stopping) at (7,-3) {SERVER\_STOPPING};
+			
+			% Normal startup
+			\draw[transition]
+			(stopped.north)
+			to[out=90, in=90, looseness=1.5]
+			node[label, above] {Start request}
+			(starting.north);
+			
+			% Server becomes ready
+			\draw[transition]
+			(starting.east)
+			to[out=0, in=90, looseness=1.5]
+			node[label, above] {HTTP 200}
+			(ready.north);
+			
+			% Normal shutdown
+			\draw[transition]
+			(ready.south)
+			to[out=270, in=270, looseness=1.5]
+			node[label, right] {Stop request}
+			(stopping.south);
+			
+			% Startup failure or timeout
+			\draw[transition]
+			(starting.west)
+			to[out=180, in=90, looseness=1.5]
+			node[label, below, pos=0.55] {Failure or timeout}
+			(stopping.north);
+			
+			% Process termination
+			\draw[transition]
+			(stopping.west)
+			to[out=180, in=-90, looseness=1.2]
+			node[label, below, pos=0.5] {Process terminated}
+			(stopped.south);
+			
+			% A new request arrives while stopping
+			\draw[transition]
+			(stopping.east)
+			to[out=0, in=270, looseness=1.25]
+			node[label, right, pos=0.5] {Pending start request}
+			(starting.south);
+			
+		\end{tikzpicture}
+		
+		\vspace{-2cm}
+		\caption{Simplified server state machine}
+		\label{fig:states}
+	\end{figure}
+	
+	\section{Importance of Explicit States}
+	
+	An external process may require time to start or stop.
+	During these operations, the application must avoid
+	treating the server as immediately available. For example, the browser should not load the server
+	address before the HTTP readiness check succeeds. Similarly, the application should not launch a second
+	server while an earlier process is still being terminated. The state machine provides a consistent mechanism for
+	coordinating these operations. The server lifecycle is also independent of the browser's
+	page-loading lifecycle. Consequently, the server can be
+	ready while WebKit2 is still loading a page.
+	
+	% =================================================
+	\chapter{Server Startup and Process Management}
+	% =================================================
+	
+	\section{Port Selection}
+	
+	Before launching the server, zimQuest selects a local
+	TCP port.
+	
+	The function \code{choose_port()} is responsible for
+	finding a candidate port. The application temporarily binds a socket to the
+	loopback interface using port zero. The operating
+	system assigns an available port, which is retrieved
+	through \code{getsockname()}. The selected port is subsequently used when constructing
+	the command-line arguments for \code{kiwix-serve} and
+	the local HTTP address loaded by WebKit2.
+	
+	\subsection{Port Selection Considerations}
+	
+	Port selection is subject to a possible race condition. A port may be available when zimQuest checks it but
+	become occupied before \code{kiwix-serve} binds to it. Therefore, successful port selection does not guarantee
+	that the external server will bind successfully. The application must still monitor the subprocess and
+	verify HTTP readiness.
+	
+	\section{Launching the Server}
+	
+	The function \code{launch_server()} starts the external
+	Kiwix process. It prepares the executable arguments using the selected
+	port and the paths of the requested archive files. The subprocess is launched through GLib/GIO
+	process-management facilities. The application retains a reference to the process
+	so that it can monitor termination and request that
+	the process stop when necessary. After launching the process, the application enters
+	the \code{SERVER_STARTING} state.
+	
+	\section{Asynchronous Process Monitoring}
+	
+	zimQuest uses asynchronous operations to monitor the
+	external server. This approach allows GTK to continue processing user
+	input and updating the interface while the server
+	starts or stops. The application uses \code{g_subprocess_wait_async()}
+	to monitor subprocess termination. The function \code{server_exited()} handles the
+	completion of the asynchronous process wait operation. Depending on the current state, the callback may:
+	
+	\begin{itemize}
+		\item Update application status.
+		\item Clear the stored process reference.
+		\item Schedule another startup attempt.
+		\item Launch a replacement server.
+		\item Complete a transition to the stopped state.
+	\end{itemize}
+	
+	The callback must distinguish between unexpected
+	termination and termination intentionally requested
+	by the application.
+	
+	\section{Startup Attempts and Retry Scheduling}
+	
+	The application limits the number of startup attempts
+	to five, including the initial launch.
+	
+	The maximum is defined by:
+	
+	\begin{lstlisting}[language=C,caption={Maximum server startup attempts}]
+		#define MAX_START_ATTEMPTS 5
+	\end{lstlisting}
+	
+	When an eligible startup attempt fails, another attempt
+	is scheduled after approximately 300 milliseconds. The function \code{schedule_retry()} schedules the
+	next attempt, while \code{retry_start()} executes it. Using the GLib main loop for retry scheduling avoids
+	blocking the graphical interface with a manual delay. If all five attempts fail, the application transitions
+	to \code{SERVER_STOPPED}, clears pending launch
+	information, and displays an error message.
+	
+	\begin{quote}
+		\textit{Could not start kiwix-serve after five attempts.
+			Check the terminal output and selected archive.}
+	\end{quote}
+	
+	\section{Startup Timeout and Readiness Verification}
+	
+	The application uses a maximum startup timeout of
+	20 seconds and a polling interval of 200 milliseconds.
+	
+	These values are defined by:
+	
+	\begin{lstlisting}[language=C,caption={Server startup timing configuration}]
+		#define STARTUP_TIMEOUT_MS 20000
+		#define POLL_INTERVAL_MS 200
+	\end{lstlisting}
+	
+	The function \code{poll_server()} periodically invokes
+	the readiness check. The function \code{server_ready()} attempts to establish
+	a connection to the local server and sends an HTTP
+	request to the root path. The response is examined to determine whether the
+	server returns HTTP status code 200. A successful response indicates that the HTTP service
+	is available for browser access. If readiness is not confirmed before the timeout,
+	the application terminates the current process and
+	may schedule another startup attempt using a
+	dynamically selected port. This mechanism prevents the application from waiting
+	indefinitely for an unavailable server.
+	
+	% =================================================
+	\chapter{Archive Selection and Server Replacement}
+	% =================================================
+	
+	\section{Opening Archives}
+	
+	The function \code{open_archives()} handles the
+	selection of ZIM archive files. After validating the availability of the Kiwix
+	executable, the selected file paths are passed to
+	the server-management component. The server is subsequently started with the requested
+	archives.
+	
+	\section{Replacing the Active Archive Collection}
+	
+	Users can select another archive or group of archives
+	while zimQuest is running. When a replacement is requested, the application
+	stores the new archive paths and calls
+	\code{request_server_start()}. If an existing server is active, its termination
+	is requested before the replacement server is launched. The application waits for the old process to terminate
+	before starting the new one. This prevents overlapping server processes during
+	normal replacement operations.
+	
+	\section{Pending Launch Information}
+	
+	Pending launch information represents a server
+	startup request that must wait for another operation
+	to finish. The functions \code{has_pending_launch()} and
+	\code{clear_pending_launch()} manage this information. The application must ensure that obsolete launch
+	information is not reused after a request has been
+	completed or cancelled. This is particularly important during archive
+	replacement and application shutdown.
+	
+	% =================================================
+	\chapter{Browser Integration and Status Feedback}
+	% =================================================
+	
+	\section{Embedded Browser}
+	
+	Once the local server is ready, zimQuest loads its
+	HTTP address into the WebKit2 browser. The server and browser remain separate components:
+	the server provides the pages, while WebKit2 renders
+	their contents. This separation allows the application to use
+	standard browser functionality without implementing
+	its own rendering engine.
+	
+	\section{Navigation Controls}
+	
+	The application provides four primary navigation
+	functions.
+	
+	\subsection{Back Navigation}
+	
+	The function \code{go_back()} navigates to the
+	previous page when browser history permits.
+	
+	\subsection{Forward Navigation}
+	
+	The function \code{go_forward()} navigates to the
+	next page when available.
+	
+	\subsection{Home Navigation}
+	
+	The function \code{go_home()} returns the browser
+	to the local server homepage.
+	
+	\subsection{Reload}
+	
+	The function \code{reload_page()} reloads the
+	currently displayed page.
+	
+	\section{Page Loading Events}
+	
+	The function \code{load_changed()} responds to
+	WebKit2 page-loading events. These events allow the application to update its
+	interface according to browser activity. For example, the status label can indicate when
+	a page begins loading and when loading completes.
+	
+	\section{Status Management}
+	
+	The function \code{set_status()} centralizes
+	updates to the application status display. Typical status conditions include:
+	
+	\begin{itemize}
+		\item Server stopped.
+		\item Server starting.
+		\item Waiting for server readiness.
+		\item Server ready.
+		\item Server startup failed.
+		\item Server stopping.
+		\item Browser loading.
+	\end{itemize}
+	
+	Centralizing status updates helps maintain consistent
+	messages across the application.
+	
+	\section{Button Interaction}
+	
+	The function \code{button()} handles button-related
+	user interactions. Depending on the activated control, the application
+	may open archive files, navigate through browser
+	history, return to the homepage, or reload the
+	current page.
+	
+	% =================================================
+	\chapter{Application Shutdown Management}
+	% =================================================
+	
+	\section{Shutdown Procedure}
+	
+	The function \code{on_delete()} handles the main
+	window's close event and initiates application cleanup. The shutdown procedure includes:
+	
+	\begin{enumerate}
+		\item Preventing further application operations.
+		\item Removing active polling and retry sources.
+		\item Clearing pending archive launch information.
+		\item Disabling pending retry operations.
+		\item Requesting termination of the active server.
+		\item Releasing application-owned resources.
+		\item Allowing GTK to exit its main event loop.
+	\end{enumerate}
+	
+	After the window is destroyed, GTK exits the main
+	event loop. Additional cleanup may be performed
+	after \code{gtk_main()} returns.
+	
+	\section{Stopping the Server}
+	
+	The function \code{stop_current_server()} handles
+	termination of the currently managed server process. It distinguishes between a normal shutdown and
+	termination associated with a retry or replacement. Process termination must be coordinated with the
+	asynchronous exit callback to ensure that a replacement
+	process is not launched prematurely.
+	
+	\section{Scheduled Event Sources}
+	
+	GLib timeout and idle callbacks are registered as
+	event sources. When an operation is no longer required, its
+	corresponding source should be removed. The function \code{remove_source()} provides a
+	common mechanism for removing registered sources
+	and preventing unnecessary callbacks. The application must also ensure that pending
+	asynchronous operations do not access invalid
+	application data after shutdown.
+	
+	\section{Resource Management Considerations}
+	
+	Because zimQuest combines GTK objects, WebKit2 objects,
+	sockets, streams, and an external process, resource
+	management is an important implementation concern. The implementation should ensure that:
+	
+	\begin{itemize}
+		\item Subprocess references are released appropriately.
+		\item Socket resources are closed after readiness checks.
+		\item Stream objects are released after use.
+		\item Timeout and polling sources are removed when
+		no longer required.
+		\item Pending asynchronous operations cannot access
+		invalid data.
+		\item The server is not unintentionally left running
+		after application shutdown.
+	\end{itemize}
+	
+	% =================================================
+	\chapter{Error Handling and Reliability}
+	% =================================================
+	
+	\section{Possible Failure Conditions}
+	
+	Several failure conditions may occur during normal
+	application operation:
+	
+	\begin{itemize}
+		\item The Kiwix executable is missing or inaccessible.
+		\item An archive path is invalid.
+		\item An archive cannot be read.
+		\item The selected port becomes unavailable before binding.
+		\item The server fails during initialization.
+		\item The HTTP readiness check fails.
+		\item The startup timeout expires.
+		\item The server terminates unexpectedly.
+	\end{itemize}
+	
+	\section{Missing Kiwix Dependency}
+	
+	If the application cannot locate \code{kiwix-serve},
+	the server cannot be initialized.
+	
+	The application displays:
+	
+	\begin{quote}
+		\textit{kiwix-serve was not found in PATH.
+			Install kiwix-tools.}
+	\end{quote}
+	
+	The user must install the required Kiwix Tools
+	package before attempting to open archives again. This represents a dependency-related failure rather
+	than a server startup failure.
+	
+	\section{Startup Failure and Recovery}
+	
+	The retry mechanism provides limited recovery from
+	eligible startup failures. The maximum number of attempts is five, including
+	the initial launch. If all attempts fail, the application transitions
+	to \code{SERVER_STOPPED}, clears pending launch
+	information, and reports the failure to the user. The retry limit prevents an unbounded restart cycle.
+	
+	\section{Unexpected Server Termination}
+	
+	The application monitors the Kiwix server process
+	asynchronously through \code{g_subprocess_wait_async()}.If the server terminates unexpectedly while the
+	application is in the \code{SERVER_READY} state,
+	the exit callback clears the process reference
+	and resets the stored port. The application then clears pending launch
+	information and displays:
+	
+	\begin{quote}
+		\textit{The local ZIM server has stopped.}
+	\end{quote}
+	
+	The current implementation does not automatically
+	restart the server following unexpected termination
+	after it has reached the ready state.
+	
+	\section{Alternative User Journeys}
+	
+	In addition to the normal workflow, the application
+	supports several alternative operating scenarios.
+	
+	\subsection{Opening Different Archives}
+	
+	A new archive selection replaces the currently
+	managed archive collection.
+	
+	The application terminates the existing process,
+	waits for its termination, and starts a replacement
+	server using the new archive paths.
+	
+	\subsection{Startup Timeout}
+	
+	If the process starts but fails to respond within
+	the expected startup period, it is terminated.
+	
+	Another attempt may then be scheduled using a
+	newly selected port.
+	
+	\subsection{Application Shutdown During Startup}
+	
+	If the user closes the application while the server
+	is starting, pending timers and launch information
+	must be cleared and the active process must be
+	terminated. This prevents unnecessary background operations
+	from continuing after the interface has closed.
+	
+	% =================================================
+	\chapter{Main Program Structure}
+	% =================================================
+	
+	\section{Program Entry Point}
+	
+	The function \code{main()} is the entry point of
+	the application. It initializes the graphical application, creates
+	the main interface, connects the relevant callbacks,
+	and starts the GTK event loop. 	The main loop processes user input, drawing operations,
+	timeout callbacks, and asynchronous events.
+	
+	\section{Principal Functions}
+	
+	Table~\ref{tab:functions} summarizes the principal
+	functions used throughout zimQuest.
+	
+	\begin{longtable}{p{5cm} p{8cm}}
+		\caption{Principal application functions}
+		\label{tab:functions}\\
+		\toprule
+		\textbf{Function} & \textbf{Responsibility} \\
+		\midrule
+		\endfirsthead
+		
+		\toprule
+		\textbf{Function} & \textbf{Responsibility} \\
+		\midrule
+		\endhead
+		
+		\code{main()} &
+		Initializes the application and starts the GTK main loop. \\
+		
+		\code{set_status()} &
+		Updates the application status display. \\
+		
+		\code{remove_source()} &
+		Removes a registered GLib event source. \\
+		
+		\code{clear_pending_launch()} &
+		Clears pending server launch information. \\
+		
+		\code{has_pending_launch()} &
+		Checks whether a pending launch request exists. \\
+		
+		\code{schedule_retry()} &
+		Schedules another server startup attempt. \\
+		
+		\code{choose_port()} &
+		Selects a candidate local TCP port. \\
+		
+		\code{server_ready()} &
+		Checks whether the local HTTP server responds successfully. \\
+		
+		\code{server_exited()} &
+		Handles asynchronous server process termination. \\
+		
+		\code{stop_current_server()} &
+		Requests termination of the active server. \\
+		
+		\code{launch_server()} &
+		Launches the external Kiwix server. \\
+		
+		\code{retry_start()} &
+		Executes a scheduled startup retry. \\
+		
+		\code{poll_server()} &
+		Periodically checks server readiness. \\
+		
+		\code{request_server_start()} &
+		Coordinates server startup and replacement. \\
+		
+		\code{open_archives()} &
+		Handles archive selection and opening. \\
+		
+		\code{go_back()} &
+		Navigates backward in browser history. \\
+		
+		\code{go_forward()} &
+		Navigates forward in browser history. \\
+		
+		\code{go_home()} &
+		Loads the local server homepage. \\
+		
+		\code{reload_page()} &
+		Reloads the current browser page. \\
+		
+		\code{load_changed()} &
+		Handles WebKit2 page-loading events. \\
+		
+		\code{on_delete()} &
+		Handles application shutdown and cleanup. \\
+		
+		\code{button()} &
+		Handles graphical button interactions. \\
+		
+		\bottomrule
+	\end{longtable}
+	
+	% =================================================
+	\chapter{Testing}
+	% =================================================
+	
+	\section{Testing Objectives}
+	
+	Testing should verify that the application:
+	
+	\begin{itemize}
+		\item Starts correctly.
+		\item Locates the Kiwix executable.
+		\item Opens valid ZIM archives.
+		\item Serves selected archives successfully.
+		\item Responds correctly to browser navigation.
+		\item Handles server startup failures.
+		\item Performs appropriate process cleanup.
+		\item Maintains correct state transitions.
+	\end{itemize}
+	
+	Both normal operating conditions and failure
+	scenarios should be considered.
+	
+	\section{Functional Test Cases}
+	
+	Table~\ref{tab:tests} presents suggested functional
+	test cases.
+	
+	\begin{longtable}{p{5.2cm} p{5.5cm} p{6.3cm}}
+		\caption{Functional test cases}
+		\label{tab:tests}\\
+		\toprule
+		\textbf{Test} &
+		\textbf{Procedure} &
+		\textbf{Expected Result} \\
+		\midrule
+		\endfirsthead
+		
+		\toprule
+		\textbf{Test} &
+		\textbf{Procedure} &
+		\textbf{Expected Result} \\
+		\midrule
+		\endhead
+		
+		Application launch &
+		Start zimQuest. &
+		The main graphical window appears. \\
+		
+		Open valid archive &
+		Select a valid ZIM file. &
+		The server starts and the archive becomes accessible. \\
+		
+		Open multiple archives &
+		Select more than one archive. &
+		The server receives all selected archive paths. \\
+		
+		Browser navigation &
+		Navigate between pages using Back and Forward. &
+		Browser history operates correctly. \\
+		
+		Reload page &
+		Activate the reload control. &
+		The current page is reloaded. \\
+		
+		Missing dependency &
+		Run without \code{kiwix-serve} available. &
+		The application reports the missing dependency. \\
+		
+		Server unavailable &
+		Attempt startup when the server cannot start. &
+		Failure is reported and retry handling is performed. \\
+		
+		Startup timeout &
+		Prevent the server from becoming ready. &
+		The startup timeout is detected. \\
+		
+		Replace archives &
+		Select different archives while a server is active. &
+		The old server terminates before replacement startup. \\
+		
+		Application shutdown &
+		Close the window while the server is active. &
+		The application initiates cleanup and server termination. \\
+		
+		\bottomrule
+	\end{longtable}
+	
+	\section{Additional Reliability Tests}
+	
+	The following scenarios are also useful:
+	
+	\begin{itemize}
+		\item Select an archive file that does not exist.
+		\item Select an archive that cannot be read.
+		\item Make the chosen port unavailable before startup.
+		\item Terminate the server unexpectedly.
+		\item Close the application during server initialization.
+		\item Request new archives while the previous server is stopping.
+		\item Verify that repeated failures do not exceed the retry limit.
+	\end{itemize}
+	
+	% =================================================
+	\chapter{Future Improvement Considerations}
+	% =================================================
+	
+	\section{Main Event Loop Responsiveness}
+	
+	The application uses GTK's main event loop to process
+	interface events and asynchronous operations. The readiness check uses socket communication and
+	a bounded timeout. However, synchronous socket
+	operations can still temporarily block the main
+	event loop. For improved responsiveness, readiness checks
+	could be moved to a worker thread or implemented
+	using fully asynchronous GIO socket operations.
+	
+	\section{Port Availability}
+	
+	The port-selection operation checks whether a
+	candidate port is available before launching
+	the external server. A race condition exists between checking the port
+	and the server binding to it. A more robust approach would allow the server
+	to select its own available port and communicate
+	the selected port back to zimQuest, if supported
+	by the executable.
+	
+	\section{Subprocess Lifecycle}
+	
+	The subprocess lifecycle requires careful
+	coordination between launching, monitoring,
+	stopping, and retrying. The application should ensure that each asynchronous
+	callback operates on valid process and application
+	data. It must also distinguish between unexpected
+	termination and intentional termination initiated
+	by the application.
+	
+	\section{HTTP Readiness Validation}
+	
+	The application considers the server ready when
+	the readiness request receives HTTP status 200. This confirms that the local HTTP service is
+	responding, but does not necessarily verify that
+	every selected archive is readable or that all
+	pages can be served correctly. A more comprehensive validation mechanism could
+	request a known resource associated with the
+	selected archives.
+	
+	\section{Improved User Experience}
+	
+	Several interface improvements could make zimQuest
+	more accessible, particularly for users unfamiliar
+	with ZIM archives or the Kiwix ecosystem.
+	
+	\subsection{Welcome Screen}
+	
+	A dedicated welcome screen could provide:
+	
+	\begin{itemize}
+		\item A brief introduction to zimQuest.
+		\item An explanation of offline ZIM archives.
+		\item A prominent archive-selection button.
+		\item Information about the Kiwix Tools dependency.
+		\item A description of supported file formats.
+	\end{itemize}
+	
+	\subsection{Startup Feedback}
+	
+	The current implementation communicates startup
+	progress through text messages.
+	
+	A progress indicator could distinguish between:
+	
+	\begin{enumerate}
+		\item Checking the Kiwix installation.
+		\item Preparing selected archives.
+		\item Starting the local server.
+		\item Verifying server availability.
+		\item Loading offline content.
+	\end{enumerate}
+	
+	This would make the initialization process
+	more transparent.
+	
+	\subsection{Archive Management}
+	
+	A dedicated archive-management interface could
+	provide the following functionality:
+	
+	\begin{itemize}
+		\item Displaying the names of loaded archives.
+		\item Showing the number of active archives.
+		\item Replacing the current archive collection.
+		\item Displaying available archive metadata.
+		\item Reporting archive loading failures.
+	\end{itemize}
+	
+	\subsection{Improved Error Messages}
+	
+	Error messages could distinguish between missing
+	dependencies, invalid archive paths, unavailable
+	ports, and server initialization timeouts. A dedicated error dialog could explain the problem and suggest an appropriate corrective action.
+	
+	\subsection{Server Status Visibility}
+	
+	A persistent server status indicator could help
+	users distinguish between an idle application,
+	server initialization, and successful server
+	availability. This indicator could be associated with the
+	existing server state enumeration.
+	
+	\section{Logging}
+	
+	A logging system could record:
+	
+	\begin{itemize}
+		\item Server launch attempts.
+		\item Process exit codes.
+		\item Readiness-check results.
+		\item Startup timeouts.
+		\item Retry operations.
+		\item Unexpected process termination.
+	\end{itemize}
+	
+	This information would make troubleshooting
+	and reliability testing easier.
+	
+	\section{Configurable Settings}
+	
+	The startup timeout, polling interval, retry count,
+	and retry delay could be exposed as configurable
+	settings. This would allow the application to adapt to
+	different hardware and archive sizes.
+	
+
+	
+	% =================================================
+	% Appendix
+	% =================================================
+	
+	\appendix
+	
+	\chapter{Important Configuration Values}
+	
+	Table~\ref{tab:configuration} summarizes the
+	principal server startup parameters.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Server startup configuration}
+		\label{tab:configuration}
+		\begin{tabular}{p{6cm} p{5cm}}
+			\toprule
+			\textbf{Parameter} & \textbf{Value} \\
+			\midrule
+			Polling interval & 200 milliseconds \\
+			Startup timeout & 20 seconds \\
+			Maximum launch attempts & 5 \\
+			Retry delay & 300 milliseconds \\
+			HTTP readiness requirement & Status code 200 \\
+			Worker threads & 4 \\
+			Server address & 127.0.0.1 \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\chapter{External Resources}
+	
+	The following official project resources provide
+	further information about the technologies used
+	in zimQuest.
+	
+	\begin{itemize}
+		\item GTK documentation:
+		
+		\url{https://docs.gtk.org/}
+		
+		\item GLib documentation:
+		
+		\url{https://docs.gtk.org/glib/}
+		
+		\item GIO documentation:
+		
+		\url{https://docs.gtk.org/gio/}
+		
+		\item WebKitGTK documentation:
+		
+		\url{https://webkitgtk.org/reference/}
+		
+		\item Kiwix:
+		
+		\url{https://kiwix.org/}
+	\end{itemize}
+	
+\end{document}

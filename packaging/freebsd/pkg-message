@@ -1,0 +1,1 @@
+zimQuest requires kiwix-serve at runtime. The www/kiwix-tools dependency installs this executable.
