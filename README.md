@@ -78,7 +78,9 @@ flavour, and `kiwix-tools` (which supplies `kiwix-serve`).
 ## Documentation
 
 The technical documentation source is in `docs/zimQuest.tex` with accompanying 
-PDF copy, which outlines the entire call-flow as well as invocation.
+PDF copy, which outlines the entire call-flow as well as invocation. Additional 
+changes may be considered in the future so as to more accurately reflect the 
+source-code.
 
 ## Current limitations and implementation notes
 
