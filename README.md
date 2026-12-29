@@ -77,9 +77,8 @@ flavour, and `kiwix-tools` (which supplies `kiwix-serve`).
 
 ## Documentation
 
-The technical documentation source is in `docs/zimQuest.tex`. A PDF copy from
-the supplied project archive is included as a reference. After editing the TeX
-source, regenerate the PDF using the commands in `INSTALL.md`.
+The technical documentation source is in `docs/zimQuest.tex` with accompanying 
+PDF copy, which outlines the entire call-flow as well as invocation.
 
 ## Current limitations and implementation notes
 
