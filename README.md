@@ -5,7 +5,7 @@
 
 It is designed with FreeBSD as the primary target. The source uses GTK 3,
 GLib/GIO, and WebKitGTK APIs that may also be available on other Unix-like
-systems.
+systems including OpenBSD.
 
 ## What it does
 
