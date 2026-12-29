@@ -641,7 +641,7 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
 
     gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(about), "zimQuest");
     gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(about), "0.2.0");
-    gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(about), "Designed and written by Mahmood Shakir Qasmi\nCopyright (c) 2026 Mahmood Shakir Qasmi\nLicensed under the MIT License.");
+    gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(about), "Designed and written by Mahmood Shakir Qasmi\nCopyright (c) 2026 Mahmood Shakir Qasmi\nLicensed under the MIT License.\nKindy retain this original attribution in all future versions.");
 
     // Connect the response signal to destroy the widget
     g_signal_connect(about, "response", G_CALLBACK(close_dialog_callback), NULL);
