@@ -83,8 +83,8 @@ The script checks the GTK, GIO, WebKitGTK pkg-config module, and `kiwix-serve`
 executable. It does not install packages.
 
 ## Build the technical documentation
-
-A LaTeX installation with the packages used by `docs/zimQuest.tex` is required.
+If you wish to modify the accompanying documentation, a LaTeX installation 
+with the packages used by `docs/zimQuest.tex` is required.
 From the repository root:
 
 ```sh
