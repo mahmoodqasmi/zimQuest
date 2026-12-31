@@ -35,7 +35,7 @@ Kiwix.
 | GTK 3 | Main window, file chooser, controls, status label |
 | WebKitGTK | Embedded browser view |
 | GLib/GIO | Main-loop integration, subprocess management, socket-based readiness check |
-| `kiwix-serve` | Serves the selected ZIM archive(s) over localhost |
+| kiwix-serve | Serves the selected ZIM archive(s) over localhost |
 
 The application links to GTK 3, GIO, and WebKitGTK. It invokes `kiwix-serve` as
 an external executable; it does not link directly to `libkiwix` or `libzim`.
