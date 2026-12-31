@@ -90,7 +90,7 @@ From the repository root:
 ```sh
 cd docs
 pdflatex zimQuest.tex
-pdflatex zimQuest.tex
+
 ```
 
 The second pass updates the table of contents and list of figures.
