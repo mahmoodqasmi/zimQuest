@@ -35,6 +35,12 @@ NONINFRINGEMENT.
 #include <string.h>
 #include <stdio.h>
 
+//#ifdef __FreeBSD__
+#include <gtk/gtk.h>
+#include <sys/wait.h>
+#include <devinfo.h>
+//#endif
+
 #define MAX_START_ATTEMPTS 5
 #define STARTUP_TIMEOUT_MS 20000
 #define POLL_INTERVAL_MS 200
@@ -640,7 +646,7 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
     GtkWidget *about = gtk_about_dialog_new();
 
     GdkPixbuf *original_logo = gdk_pixbuf_new_from_file(
-        "assets/icons/icon.png",
+        "../assets/icons/icon.png",
         NULL
     );
 
@@ -750,7 +756,7 @@ int main(int argc, char **argv) {
     GError *icon_error = NULL;
 
     GdkPixbuf *app_icon = gdk_pixbuf_new_from_file(
-        "assets/icons/icon.png",
+        "../assets/icons/icon.png",
         &icon_error
     );
 
