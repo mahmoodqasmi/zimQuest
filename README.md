@@ -9,8 +9,7 @@ internet connection.
 
 ![zimQuest Screenshot](assets/images/zimQuest_screenshot.png)
 
-It is designed with FreeBSD/GhostBSD as the primary target. The source uses GTK 3,
-GLib/GIO, and WebKitGTK APIs. Since these APIs may also be available on other 
+Since this application uses GTK 3, GLib/GIO, and WebKitGTK APIs which may also be available on other 
 Unix-like systems including OpenBSD, it is portable to those operating systems as well.
 
 ## What it does
