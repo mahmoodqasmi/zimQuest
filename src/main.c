@@ -656,6 +656,15 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
 
         g_object_unref(original_logo);
     }
+     if (about_logo) {
+        gtk_about_dialog_set_logo(
+            GTK_ABOUT_DIALOG(dialog),
+                                  about_logo
+        );
+
+        g_object_unref(about_logo);
+    }
+
 
     gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(about), "zimQuest");
     gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(about), "0.2.0");
