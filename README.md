@@ -52,7 +52,7 @@ zimQuest/
 │   └── main.c
 ├── assets/
 │   └── icons/
-│       └── zimquest.png
+│       └── icon.png
 │   └── images/
 │       └── zimQuest_screenshot.png
 ├── docs/
