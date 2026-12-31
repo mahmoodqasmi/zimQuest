@@ -46,6 +46,8 @@ NONINFRINGEMENT.
 #define POLL_INTERVAL_MS 200
 #define RETRY_DELAY_MS 300
 
+#define APP_NAME "zimQuest"
+
 typedef enum {
     SERVER_STOPPED,
     SERVER_STARTING,
@@ -671,7 +673,7 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
         g_object_unref(about_logo);
     }
 
-    gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(about), "zimQuest");
+    gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(about), APP_NAME);
     gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(about), "0.2.0");
     gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(about), "Designed and written by Mahmood Shakir Qasmi\nCopyright (c) 2026 Mahmood Shakir Qasmi\nLicensed under the MIT License.\nKindy retain this original attribution in all future versions.");
 
@@ -775,7 +777,7 @@ int main(int argc, char **argv) {
     }
     ////End Application icon////
 
-    gtk_window_set_title(GTK_WINDOW(app.window), "zimQuest");
+    gtk_window_set_title(GTK_WINDOW(app.window), APP_NAME);
     gtk_window_set_default_size(GTK_WINDOW(app.window), 1180, 800);
     gtk_window_set_position(
         GTK_WINDOW(app.window),
@@ -784,7 +786,7 @@ int main(int argc, char **argv) {
 
     GtkWidget *header = gtk_header_bar_new();
 
-    gtk_header_bar_set_title(GTK_HEADER_BAR(header), "zimQuest");
+    gtk_header_bar_set_title(GTK_HEADER_BAR(header), APP_NAME);
     gtk_header_bar_set_show_close_button(GTK_HEADER_BAR(header), TRUE);
 
     gtk_window_set_titlebar(GTK_WINDOW(app.window), header);
