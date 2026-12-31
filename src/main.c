@@ -746,6 +746,29 @@ int main(int argc, char **argv) {
 
     app.window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
 
+    /* Application icon */
+    GError *icon_error = NULL;
+
+    GdkPixbuf *app_icon = gdk_pixbuf_new_from_file(
+        "assets/icons/icon.png",
+        &icon_error
+    );
+
+    if (app_icon) {
+        gtk_window_set_icon(
+            GTK_WINDOW(app.window),
+                            app_icon
+        );
+
+        g_object_unref(app_icon);
+    } else {
+        g_warning("Unable to load application icon: %s",
+                  icon_error->message);
+
+        g_error_free(icon_error);
+    }
+    ////End Application icon////
+
     gtk_window_set_title(GTK_WINDOW(app.window), "zimQuest");
     gtk_window_set_default_size(GTK_WINDOW(app.window), 1180, 800);
     gtk_window_set_position(
