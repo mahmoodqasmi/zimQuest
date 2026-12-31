@@ -3,7 +3,7 @@
 **zimQuest** is a small GTK 3 desktop application for opening and browsing local
 [ZIM archives](https://www.openzim.org/) through an embedded WebKitGTK view.
 
-![zimQuest Screenshot](images/zimQuest.png)
+![zimQuest Screenshot](assets/images/zimQuest_screenshot.png)
 
 It is designed with FreeBSD as the primary target. The source uses GTK 3,
 GLib/GIO, and WebKitGTK APIs that may also be available on other Unix-like
