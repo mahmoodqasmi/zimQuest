@@ -1,6 +1,6 @@
 # <img src="assets/icons/icon.png" alt="zimQuest" width="75"> zimQuest
 
-**zimQuest** is a GTK 3 desktop application that lets you open and browse local 
+**zimQuest** is a GTK 3 desktop application for FreeBSD and GhostBSD that lets you open and browse local 
 [ZIM archives](https://www.openzim.org/) within an embedded WebKitGTK view without 
 the need to run backend services separately.  You can use it to browse downloaded 
 ZIM files, such as complete copies of 
