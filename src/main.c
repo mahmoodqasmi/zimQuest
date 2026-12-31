@@ -639,7 +639,7 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
 
     GtkWidget *about = gtk_about_dialog_new();
 
-        GdkPixbuf *original_logo = gdk_pixbuf_new_from_file(
+    GdkPixbuf *original_logo = gdk_pixbuf_new_from_file(
         "assets/icons/icon.png",
         NULL
     );
@@ -658,8 +658,8 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
     }
      if (about_logo) {
         gtk_about_dialog_set_logo(
-            GTK_ABOUT_DIALOG(dialog),
-                                  about_logo
+            GTK_ABOUT_DIALOG(about),  // Corrected: Use the 'about' variable
+            about_logo
         );
 
         g_object_unref(about_logo);
@@ -668,7 +668,8 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
 
     gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(about), "zimQuest");
     gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(about), "0.2.0");
-    gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(about), "Designed and written by Mahmood Shakir Qasmi\nCopyright (c) 2026 Mahmood Shakir Qasmi\nLicensed under the MIT License.\nKindy retain this original attribution in all future versions.");
+    gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(about), "Designed and written by Mahmood Shakir Qasmi\nCopyright (c) 2026 Mahmood Shakir Qasmi\nLicensed under the MIT License.\nKindy retain this original attribution in all 
+future versions.");
 
     // Connect the response signal to destroy the widget
     g_signal_connect(about, "response", G_CALLBACK(close_dialog_callback), NULL);
@@ -676,6 +677,7 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
     // In GTK 3, you display windows using gtk_widget_show instead of gtk_window_present
     gtk_widget_show(about);
 }
+
 
 static void load_changed(
     WebKitWebView *web,
