@@ -1,4 +1,4 @@
-# <img src="images/zimQuest_small_300_glow.png" alt="zimQuest" width="75"> zimQuest
+# <img src="assets/images/icon.png" alt="zimQuest" width="75"> zimQuest
 
 **zimQuest** is a small GTK 3 desktop application for opening and browsing local
 [ZIM archives](https://www.openzim.org/) through an embedded WebKitGTK view.
