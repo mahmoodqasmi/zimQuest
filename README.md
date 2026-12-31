@@ -5,9 +5,9 @@
 
 ![zimQuest Screenshot](assets/images/zimQuest_screenshot.png)
 
-It is designed with FreeBSD as the primary target. The source uses GTK 3,
-GLib/GIO, and WebKitGTK APIs that may also be available on other Unix-like
-systems including OpenBSD.
+It is designed with FreeBSD/GhostBSD as the primary target. The source uses GTK 3,
+GLib/GIO, and WebKitGTK APIs. Since these APIs may also be available on other Unix-like
+systems including OpenBSD, it is portable to those operating systems as well.
 
 ## What it does
 
