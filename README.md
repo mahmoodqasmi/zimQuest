@@ -1,9 +1,9 @@
 # <img src="assets/icons/icon.png" alt="zimQuest" width="75"> zimQuest
 
-**zimQuest** is a small GTK 3 desktop application for opening and browsing local
-[ZIM archives](https://www.openzim.org/) through an embedded WebKitGTK view. It
-can be used browse compressed ZIM archives such as full copies of Wikipedia 
-without an internet connection!
+**zimQuest** is a GTK 3 desktop application that lets you open and browse local 
+[ZIM archives](https://www.openzim.org/) within an embedded WebKitGTK view.  
+You can use it to browse downloadable ZIM archives, such as complete 
+copies of Wikipedia, without an internet connection.
 
 ![zimQuest Screenshot](assets/images/zimQuest_screenshot.png)
 
