@@ -639,6 +639,24 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
 
     GtkWidget *about = gtk_about_dialog_new();
 
+        GdkPixbuf *original_logo = gdk_pixbuf_new_from_file(
+        "assets/icons/icon.png",
+        NULL
+    );
+
+    GdkPixbuf *about_logo = NULL;
+
+    if (original_logo) {
+        about_logo = gdk_pixbuf_scale_simple(
+            original_logo,
+            100,
+            100,
+            GDK_INTERP_BILINEAR
+        );
+
+        g_object_unref(original_logo);
+    }
+
     gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(about), "zimQuest");
     gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(about), "0.2.0");
     gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(about), "Designed and written by Mahmood Shakir Qasmi\nCopyright (c) 2026 Mahmood Shakir Qasmi\nLicensed under the MIT License.\nKindy retain this original attribution in all future versions.");
