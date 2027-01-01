@@ -53,7 +53,9 @@ zimQuest/
 ├── LICENSE
 ├── src/
 │   └── main.c
+│   └── zimQuestReleaseInformation.h
 ├── assets/
+│   └── zimquest.gresource.xml
 │   └── icons/
 │       └── icon.png
 │   └── images/
