@@ -1,10 +1,10 @@
 PORTNAME=       zimquest
-DISTVERSION=    0.2.0
+DISTVERSION=    1.0
 CATEGORIES=     www
 
-MAINTAINER=     YOUR_EMAIL@example.org
+MAINTAINER=     Mahmood Shakir Qasmi (not@thistime)
 COMMENT=        GTK desktop frontend for browsing local ZIM archives
-WWW=            https://github.com/YOUR_GITHUB_USERNAME/zimQuest
+WWW=            https://github.com/mahmoodqasmi/zimQuest
 
 LICENSE=        MIT
 LICENSE_FILE=   ${WRKSRC}/LICENSE
