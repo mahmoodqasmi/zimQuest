@@ -2,6 +2,14 @@
 
 Notable project changes are recorded here.
 
+
+## 1.0
+
+- First release
+- Tested and built and FreeBSD package
+- Fixed icon addressing
+
+
 ## 0.2.0
 
 - Initial documented C implementation prepared for a public source repository.
