@@ -1,4 +1,4 @@
-# FreeBSD port template
+# FreeBSD port 
 
 This directory contains a FreeBSD Ports-framework template for building a
 zimQuest package.
@@ -48,7 +48,7 @@ Ports tree and creates a package. Test package installation on a clean FreeBSD
 system or VM:
 
 ```sh
-pkg install ./work/pkg/zimquest-0.2.0.pkg
+pkg install ./work/pkg/zimquest-X.0.pkg #where X represents the version number you downloaded
 ```
 
 The exact generated package path can vary with the Ports framework version;
