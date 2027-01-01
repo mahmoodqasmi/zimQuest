@@ -1,24 +1,24 @@
 /***********************************************************\
-######################## MIT License ########################
-######### Copyright (c) 2026 Mahmood Shakir Qasmi ###########
-
-Permission is hereby granted, free of charge, to any person 
-obtaining a copy of this software and associated documentation 
-files (the "Software"), to deal in the Software without 
-restriction, including without limitation the rights to use, 
-copy, modify, merge, publish, distribute, sublicense, and/or 
-sell copies of the Software, and to permit persons to whom the 
-Software is furnished to do so, subject to the following 
-conditions:
-
-The above copyright notice and this permission notice shall be 
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, 
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES 
-OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND 
-NONINFRINGEMENT.
-\***********************************************************/
+ * ######################## MIT License ########################
+ * ######### Copyright (c) 2026 Mahmood Shakir Qasmi ###########
+ *
+ * Permission is hereby granted, free of charge, to any person
+ * obtaining a copy of this software and associated documentation
+ * files (the "Software"), to deal in the Software without
+ * restriction, including without limitation the rights to use,
+ * copy, modify, merge, publish, distribute, sublicense, and/or
+ * sell copies of the Software, and to permit persons to whom the
+ * Software is furnished to do so, subject to the following
+ * conditions:
+ *
+ * The above copyright notice and this permission notice shall be
+ * included in all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+ * OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+ * NONINFRINGEMENT.
+ * \***********************************************************/
 
 
 #include <gtk/gtk.h>
@@ -40,6 +40,8 @@ NONINFRINGEMENT.
 #include <sys/wait.h>
 #include <devinfo.h>
 //#endif
+
+#include "zimQuestReleaseInformation.h"
 
 #define MAX_START_ATTEMPTS 5
 #define STARTUP_TIMEOUT_MS 20000
@@ -171,13 +173,13 @@ static gboolean server_ready(void) {
     GError *error = NULL;
 
     GSocketConnection *connection =
-        g_socket_client_connect_to_host(
-            client,
-            "127.0.0.1",
-            (guint16)app.port,
-            NULL,
-            &error
-        );
+    g_socket_client_connect_to_host(
+        client,
+        "127.0.0.1",
+        (guint16)app.port,
+                                    NULL,
+                                    &error
+    );
 
     g_object_unref(client);
 
@@ -187,64 +189,64 @@ static gboolean server_ready(void) {
     }
 
     GSocket *socket =
-        g_socket_connection_get_socket(connection);
+    g_socket_connection_get_socket(connection);
 
     g_socket_set_timeout(socket, 1);
 
     const char request[] =
-        "GET / HTTP/1.0\r\n"
-        "Host: 127.0.0.1\r\n"
-        "Connection: close\r\n"
-        "\r\n";
+    "GET / HTTP/1.0\r\n"
+    "Host: 127.0.0.1\r\n"
+    "Connection: close\r\n"
+    "\r\n";
 
-    gsize written = 0;
+        gsize written = 0;
 
-    gboolean sent = g_output_stream_write_all(
-        g_io_stream_get_output_stream(G_IO_STREAM(connection)),
-        request,
-        sizeof(request) - 1,
-        &written,
-        NULL,
-        &error
-    );
+        gboolean sent = g_output_stream_write_all(
+            g_io_stream_get_output_stream(G_IO_STREAM(connection)),
+                                                  request,
+                                                  sizeof(request) - 1,
+                                                  &written,
+                                                  NULL,
+                                                  &error
+        );
 
-    if (!sent) {
-        g_clear_error(&error);
-        g_object_unref(connection);
-        return FALSE;
-    }
-
-    GDataInputStream *input = g_data_input_stream_new(
-        g_io_stream_get_input_stream(G_IO_STREAM(connection))
-    );
-
-    gsize length = 0;
-
-    char *line = g_data_input_stream_read_line(
-        input,
-        &length,
-        NULL,
-        &error
-    );
-
-    gboolean ready = FALSE;
-
-    if (line) {
-        unsigned int status_code = 0;
-
-        if (sscanf(line, "HTTP/%*u.%*u %u", &status_code) == 1 &&
-            status_code == 200) {
-            ready = TRUE;
+        if (!sent) {
+            g_clear_error(&error);
+            g_object_unref(connection);
+            return FALSE;
         }
-    }
 
-    g_free(line);
-    g_clear_error(&error);
+        GDataInputStream *input = g_data_input_stream_new(
+            g_io_stream_get_input_stream(G_IO_STREAM(connection))
+        );
 
-    g_object_unref(input);
-    g_object_unref(connection);
+        gsize length = 0;
 
-    return ready;
+        char *line = g_data_input_stream_read_line(
+            input,
+            &length,
+            NULL,
+            &error
+        );
+
+        gboolean ready = FALSE;
+
+        if (line) {
+            unsigned int status_code = 0;
+
+            if (sscanf(line, "HTTP/%*u.%*u %u", &status_code) == 1 &&
+                status_code == 200) {
+                ready = TRUE;
+                }
+        }
+
+        g_free(line);
+        g_clear_error(&error);
+
+        g_object_unref(input);
+        g_object_unref(connection);
+
+        return ready;
 }
 
 static void server_exited(
@@ -379,14 +381,14 @@ static gboolean launch_server(void) {
     GError *error = NULL;
 
     GSubprocessLauncher *launcher =
-        g_subprocess_launcher_new(
-            G_SUBPROCESS_FLAGS_STDOUT_SILENCE
-        );
+    g_subprocess_launcher_new(
+        G_SUBPROCESS_FLAGS_STDOUT_SILENCE
+    );
 
     app.server = g_subprocess_launcher_spawnv(
         launcher,
         (const gchar * const *)args->pdata,
-        &error
+                                              &error
     );
 
     g_object_unref(launcher);
@@ -524,23 +526,23 @@ static void open_archives(GtkWidget *unused, gpointer user_data) {
 
     GtkWidget *dialog = gtk_file_chooser_dialog_new(
         "Open ZIM archive(s)",
-        GTK_WINDOW(app.window),
-        GTK_FILE_CHOOSER_ACTION_OPEN,
-        "_Cancel",
-        GTK_RESPONSE_CANCEL,
-        "_Open",
-        GTK_RESPONSE_ACCEPT,
-        NULL
+                                                    GTK_WINDOW(app.window),
+                                                    GTK_FILE_CHOOSER_ACTION_OPEN,
+                                                    "_Cancel",
+                                                    GTK_RESPONSE_CANCEL,
+                                                    "_Open",
+                                                    GTK_RESPONSE_ACCEPT,
+                                                    NULL
     );
 
     gtk_file_chooser_set_select_multiple(
         GTK_FILE_CHOOSER(dialog),
-        TRUE
+                                         TRUE
     );
 
     gtk_file_chooser_set_local_only(
         GTK_FILE_CHOOSER(dialog),
-        TRUE
+                                    TRUE
     );
 
     GtkFileFilter *filter = gtk_file_filter_new();
@@ -550,12 +552,12 @@ static void open_archives(GtkWidget *unused, gpointer user_data) {
 
     gtk_file_chooser_add_filter(
         GTK_FILE_CHOOSER(dialog),
-        filter
+                                filter
     );
 
     if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
         GSList *files =
-            gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER(dialog));
+        gtk_file_chooser_get_filenames(GTK_FILE_CHOOSER(dialog));
 
         if (files) {
             char *program = g_find_program_in_path("kiwix-serve");
@@ -579,7 +581,7 @@ static void open_archives(GtkWidget *unused, gpointer user_data) {
 
                 for (GSList *it = files; it; it = it->next) {
                     app.archive_paths[i++] =
-                        g_strdup((const char *)it->data);
+                    g_strdup((const char *)it->data);
                 }
 
                 request_server_start();
@@ -647,34 +649,28 @@ static void about_dialog(GtkWidget *unused, gpointer data) {
 
     GtkWidget *about = gtk_about_dialog_new();
 
-    GdkPixbuf *original_logo = gdk_pixbuf_new_from_file(
-        "../assets/icons/icon.png",
+    /* About Icon */
+    GdkPixbuf *about_logo = gdk_pixbuf_new_from_resource_at_scale(
+        "/org/zimquest/app/icons/icon.png",
+        100,
+        100,
+        TRUE,
         NULL
     );
 
-    GdkPixbuf *about_logo = NULL;
-
-    if (original_logo) {
-        about_logo = gdk_pixbuf_scale_simple(
-            original_logo,
-            100,
-            100,
-            GDK_INTERP_BILINEAR
-        );
-
-        g_object_unref(original_logo);
-    }
-     if (about_logo) {
+    if (about_logo) {
         gtk_about_dialog_set_logo(
-            GTK_ABOUT_DIALOG(about),  // Corrected: Use the 'about' variable
-            about_logo
+            GTK_ABOUT_DIALOG(about),
+                                  about_logo
         );
 
         g_object_unref(about_logo);
     }
+    ////END ABOUT ICON
+
 
     gtk_about_dialog_set_program_name(GTK_ABOUT_DIALOG(about), APP_NAME);
-    gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(about), "0.2.0");
+    gtk_about_dialog_set_version(GTK_ABOUT_DIALOG(about), zimQuestReleaseNumber);
     gtk_about_dialog_set_comments(GTK_ABOUT_DIALOG(about), "Designed and written by Mahmood Shakir Qasmi\nCopyright (c) 2026 Mahmood Shakir Qasmi\nLicensed under the MIT License.\nKindy retain this original attribution in all future versions.");
 
     // Connect the response signal to destroy the widget
@@ -757,8 +753,8 @@ int main(int argc, char **argv) {
     /* Application icon */
     GError *icon_error = NULL;
 
-    GdkPixbuf *app_icon = gdk_pixbuf_new_from_file(
-        "../assets/icons/icon.png",
+    GdkPixbuf *app_icon = gdk_pixbuf_new_from_resource(
+        "/org/zimquest/app/icons/icon.png",
         &icon_error
     );
 
@@ -781,7 +777,7 @@ int main(int argc, char **argv) {
     gtk_window_set_default_size(GTK_WINDOW(app.window), 1180, 800);
     gtk_window_set_position(
         GTK_WINDOW(app.window),
-        GTK_WIN_POS_CENTER
+                            GTK_WIN_POS_CENTER
     );
 
     GtkWidget *header = gtk_header_bar_new();
@@ -802,45 +798,45 @@ int main(int argc, char **argv) {
         app.web,
         "load-changed",
         G_CALLBACK(load_changed),
-        NULL
+                     NULL
     );
 
     gtk_header_bar_pack_start(
         GTK_HEADER_BAR(header),
-        button("Open ZIM…", G_CALLBACK(open_archives), NULL)
+                              button("Open ZIM…", G_CALLBACK(open_archives), NULL)
     );
 
     gtk_header_bar_pack_start(
         GTK_HEADER_BAR(header),
-        button("Back", G_CALLBACK(go_back), app.web)
+                              button("Back", G_CALLBACK(go_back), app.web)
     );
 
     gtk_header_bar_pack_start(
         GTK_HEADER_BAR(header),
-        button("Forward", G_CALLBACK(go_forward), app.web)
+                              button("Forward", G_CALLBACK(go_forward), app.web)
     );
 
     gtk_header_bar_pack_start(
         GTK_HEADER_BAR(header),
-        button("Home", G_CALLBACK(go_home), NULL)
+                              button("Home", G_CALLBACK(go_home), NULL)
     );
 
     gtk_header_bar_pack_start(
         GTK_HEADER_BAR(header),
-        button("Reload", G_CALLBACK(reload_page), app.web)
+                              button("Reload", G_CALLBACK(reload_page), app.web)
     );
 
     gtk_header_bar_pack_end(
         GTK_HEADER_BAR(header),
-        button("About", G_CALLBACK(about_dialog), NULL) // Works perfectly!
+                            button("About", G_CALLBACK(about_dialog), NULL) // Works perfectly!
     );
 
     gtk_box_pack_start(
         GTK_BOX(root),
-        GTK_WIDGET(app.web),
-        TRUE,
-        TRUE,
-        0
+                       GTK_WIDGET(app.web),
+                       TRUE,
+                       TRUE,
+                       0
     );
 
     app.status = gtk_label_new(
@@ -854,10 +850,10 @@ int main(int argc, char **argv) {
 
     gtk_box_pack_start(
         GTK_BOX(root),
-        app.status,
-        FALSE,
-        FALSE,
-        0
+                       app.status,
+                       FALSE,
+                       FALSE,
+                       0
     );
 
     gtk_container_add(GTK_CONTAINER(app.window), root);
@@ -866,14 +862,14 @@ int main(int argc, char **argv) {
         app.window,
         "delete-event",
         G_CALLBACK(on_delete),
-        NULL
+                     NULL
     );
 
     g_signal_connect(
         app.window,
         "destroy",
         G_CALLBACK(gtk_main_quit),
-        NULL
+                     NULL
     );
 
     gtk_widget_show_all(app.window);
