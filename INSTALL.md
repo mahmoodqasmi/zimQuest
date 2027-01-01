@@ -51,12 +51,14 @@ From the repository root:
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --parallel
+cd build/
+cpack -G FREEBSD # This is to generate the pkg file if you choose to do so
 ```
 
 Run from the build directory:
 
 ```sh
-./build/zimQuest
+./zimQuest
 ```
 
 Install to the configured prefix (default `/usr/local`):
